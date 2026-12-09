@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kyokushin · Tarjetas de examen</title>
+<meta name="claude:search" content="Aplicación de tarjetas de estudio (flashcards) para preparar exámenes de cinturón de Karate Kyokushinkai. Eliges tu kyu o dan y practicas técnicas y katas mezcladas al azar: ves el nombre en japonés y al tocar aparece la foto y la traducción; las katas enlazan a su vídeo. Estilo papel japonés en tonos crema, negro y rojo.">
+<style>
+:root{color-scheme:light;--paper:#f4efe3;--tile:#faf7ef;--ink:#1a1815;--red:#c42b1f;--mut:#7a7364;--line:#ddd3be}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='30' viewBox='0 0 60 30'%3E%3Cg fill='none' stroke='%231a1815' stroke-opacity='.07' stroke-width='1'%3E%3Ccircle cx='30' cy='30' r='28'/%3E%3Ccircle cx='30' cy='30' r='21'/%3E%3Ccircle cx='30' cy='30' r='14'/%3E%3Ccircle cx='0' cy='15' r='28'/%3E%3Ccircle cx='0' cy='15' r='21'/%3E%3Ccircle cx='0' cy='15' r='14'/%3E%3Ccircle cx='60' cy='15' r='28'/%3E%3Ccircle cx='60' cy='15' r='21'/%3E%3Ccircle cx='60' cy='15' r='14'/%3E%3C/g%3E%3C/svg%3E");color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 48px}
+h1{font:800 30px/1 "Arial Narrow",Impact,system-ui,sans-serif;letter-spacing:.02em;text-transform:uppercase;margin:0}
+.kick{font:700 11px system-ui;letter-spacing:.3em;color:var(--red);margin-bottom:8px}
+header{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid var(--ink);padding-bottom:12px;margin-bottom:18px}
+header .kj{font:800 34px/1 "Noto Serif CJK JP","Hiragino Mincho ProN","Yu Mincho",serif;color:var(--red)}
+h2{font:800 12px system-ui;letter-spacing:.2em;text-transform:uppercase;margin:22px 0 10px;display:flex;align-items:center;gap:10px}
+h2::after{content:"";flex:1;border-top:1px solid var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.opt{appearance:none;border:1px solid var(--line);background:var(--tile);color:var(--ink);border-radius:10px;padding:10px 8px;font:600 14px system-ui;cursor:pointer;text-align:center;min-height:44px}
+.opt[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.opt:focus-visible,.btn:focus-visible,.card:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.belt{position:relative;display:inline-block;width:22px;height:8px;border-radius:2px;vertical-align:middle;margin-right:6px;border:1px solid rgba(0,0,0,.25)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.chk{display:flex;align-items:center;gap:8px;background:var(--tile);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:500 14px system-ui;cursor:pointer;min-height:44px}
+.chk input{width:18px;height:18px;accent-color:var(--red)}
+.btn{appearance:none;border:0;border-radius:12px;padding:14px 20px;font:800 15px system-ui;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;min-height:48px}
+.btn.main{background:var(--red);color:#fff;width:100%;margin-top:22px;font-size:16px}
+.btn.main:disabled{opacity:.4;cursor:not-allowed}
+.btn.ghost{background:transparent;border:1px solid var(--ink);color:var(--ink)}
+.note{color:var(--mut);font-size:13px;margin-top:8px}
+.hide{display:none!important}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:6px 0 4px}
+.bar i{display:block;height:100%;background:var(--red);width:0;transition:width .25s}
+.meta{display:flex;justify-content:space-between;color:var(--mut);font-size:13px}
+.scene{perspective:1200px;margin:16px 0}
+.card{position:relative;width:100%;min-height:400px;cursor:pointer;transform-style:preserve-3d;transition:transform .45s;outline:none}
+.card.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--tile);border:1px solid var(--line);border-radius:16px;padding:22px 18px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;box-shadow:0 2px 0 rgba(0,0,0,.05)}
+.face.back{transform:rotateY(180deg)}
+.tag{position:absolute;top:12px;left:14px;font:700 10px system-ui;letter-spacing:.14em;text-transform:uppercase;color:var(--red);border:1px solid var(--red);border-radius:5px;padding:2px 7px}
+.lv{position:absolute;top:12px;right:14px;font:600 11px system-ui;color:var(--mut)}
+.name{font:800 clamp(26px,7vw,40px)/1.1 "Arial Narrow",system-ui,sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.sub{font:700 12px system-ui;letter-spacing:.16em;color:var(--red);margin-top:10px;text-transform:uppercase}
+.hint{position:absolute;bottom:12px;font-size:12px;color:var(--mut)}
+.face img{max-width:100%;max-height:260px;object-fit:contain}
+.trad{font:500 18px/1.35 system-ui;margin-top:12px;color:#2b2a26}
+.bname{font:800 15px system-ui;letter-spacing:.06em;text-transform:uppercase;margin-top:12px}
+.vid{display:inline-block;margin-top:14px;background:var(--red);color:#fff;text-decoration:none;border-radius:10px;padding:12px 18px;font:800 14px system-ui;letter-spacing:.06em}
+.novid{color:var(--mut);font-size:13px;margin-top:14px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.acts .btn{width:100%}
+.bad{background:#fff;border:2px solid var(--red);color:var(--red)}
+.good{background:var(--ink);color:#fff}
+.res{background:var(--tile);border:1px solid var(--line);border-radius:16px;padding:22px;text-align:center}
+.big{font:800 56px/1 "Arial Narrow",system-ui,sans-serif}
+ul.miss{list-style:none;padding:0;margin:14px 0 0;text-align:left}
+ul.miss li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;font-size:14px}
+ul.miss li span{color:var(--mut);text-align:right}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.wrap{position:relative}
+.sun{position:absolute;right:-60px;top:-70px;width:240px;height:240px;border-radius:50%;background:rgba(196,43,31,.10);z-index:-1;pointer-events:none}
+header{position:relative}
+header .kj{writing-mode:vertical-rl;letter-spacing:.1em;font-size:30px;border:2px solid var(--red);padding:8px 5px;border-radius:4px;background:rgba(196,43,31,.06)}
+h2 .k{font:800 17px "Noto Serif CJK JP","Hiragino Mincho ProN","Yu Mincho",serif;color:var(--red);letter-spacing:0;text-transform:none}
+.face{background-image:linear-gradient(var(--tile),var(--tile));box-shadow:0 0 0 4px var(--tile),0 0 0 5px var(--line),0 3px 0 5px rgba(0,0,0,.04);border:1px solid var(--ink)}
+.face::before{content:"";position:absolute;inset:6px;border:1px solid var(--line);border-radius:11px;pointer-events:none}
+.face.back{border-top:6px solid var(--red)}
+.opt[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--tile),inset 0 0 0 3px var(--red)}
+.btn.main{background:var(--red);box-shadow:0 3px 0 #8c1d14;position:relative}
+.btn.main:active{transform:translateY(2px);box-shadow:0 1px 0 #8c1d14}
+.hanko{display:inline-flex;align-items:center;justify-content:center;width:84px;height:84px;border:4px solid var(--red);color:var(--red);border-radius:8px;font:900 40px/1 "Noto Serif CJK JP","Hiragino Mincho ProN","Yu Mincho",serif;transform:rotate(-6deg);margin:6px auto 8px;opacity:.92;background:rgba(196,43,31,.05)}
+.kjface{position:absolute;right:14px;bottom:10px;font:900 64px/1 "Noto Serif CJK JP","Hiragino Mincho ProN","Yu Mincho",serif;color:rgba(196,43,31,.08);pointer-events:none}
+.kjimg{height:96px;width:auto;display:block;margin-bottom:-4px}
+</style>
+</head>
+<body>
+<div class="wrap"><div class="sun"></div>
+<header><div><div class="kick">KARATE KYOKUSHINKAI</div><h1>Tarjetas de estudio</h1></div><img class="kjimg" src="kanji.png" alt="極真会館"></header>
+
+<section id="setup">
+ <h2><span class="k">段級</span>1 · ¿De qué grado te examinas?</h2>
+ <div class="grid" id="grades" role="group" aria-label="Grado"></div>
+ <h2><span class="k">内容</span>2 · ¿Qué quieres que te pregunte?</h2>
+ <div class="row" id="scope" role="group" aria-label="Alcance">
+  <button class="opt" data-scope="upto" aria-pressed="true">Mi grado y los anteriores</button>
+  <button class="opt" data-scope="only" aria-pressed="false">Solo mi grado</button>
+ </div>
+ <div class="row" style="margin-top:8px" id="kinds">
+  <label class="chk"><input type="checkbox" id="kTech" checked> Técnicas</label>
+  <label class="chk"><input type="checkbox" id="kKata" checked> Katas</label>
+ </div>
+ <div class="row" style="margin-top:8px" id="cats"></div>
+ <h2><span class="k">稽古</span>3 · ¿Cómo quieres practicar?</h2>
+ <div class="row" id="mode" role="group" aria-label="Modo">
+  <button class="opt" data-mode="name" aria-pressed="true">Veo el nombre → Digo la traducción y veo la foto</button>
+  <button class="opt" data-mode="pic" aria-pressed="false">Veo la foto → Digo el nombre</button>
+ </div>
+ <div class="row" style="margin-top:8px" id="count" role="group" aria-label="Número de preguntas">
+  <button class="opt" data-n="10" aria-pressed="false">10 preguntas</button>
+  <button class="opt" data-n="20" aria-pressed="true">20 preguntas</button>
+  <button class="opt" data-n="30" aria-pressed="false">30 preguntas</button>
+  <button class="opt" data-n="40" aria-pressed="false">40 preguntas</button>
+  <button class="opt" data-n="50" aria-pressed="false">50 preguntas</button>
+  <button class="opt" data-n="70" aria-pressed="false">70 preguntas</button>
+  <button class="opt" data-n="90" aria-pressed="false">90 preguntas</button>
+  <button class="opt" data-n="100" aria-pressed="false">100 preguntas</button>
+  <button class="opt" data-n="0" aria-pressed="false">Todas</button>
+ </div>
+ <button class="btn main" id="start">Empezar</button>
+ <p class="note" id="poolinfo"></p>
+</section>
+
+<section id="study" class="hide">
+ <div class="meta"><span id="pos"></span><button class="btn ghost" id="quit" style="min-height:36px;padding:6px 12px;font-size:12px">Salir</button></div>
+ <div class="bar"><i id="prog"></i></div>
+ <div class="scene"><div class="card" id="card" tabindex="0" role="button" aria-label="Tarjeta: pulsa para girar"></div></div>
+ <div class="acts hide" id="acts">
+  <button class="btn bad" id="bad">✗ Repasar</button>
+  <button class="btn good" id="good">✓ La sabía</button>
+ </div>
+ <p class="note" id="tip" style="text-align:center">Piensa la respuesta y pulsa la tarjeta (o la barra espaciadora) para verla.</p>
+</section>
+
+<section id="done" class="hide">
+ <div class="res">
+  <div class="kick">RESULTADO</div><div class="hanko" id="hanko">押忍</div>
+  <div class="big" id="score"></div>
+  <p id="msg" style="margin:6px 0 0"></p>
+  <ul class="miss" id="miss"></ul>
+  <div class="acts" style="margin-top:18px">
+   <button class="btn ghost" id="again">Volver al inicio</button>
+   <button class="btn main" id="redo" style="margin-top:0">Repasar falladas</button>
+  </div>
+ </div>
+</section>
+</div>
+
+<script>
+(function(){
+var D=null, S={grade:3,scope:'upto',mode:'name',n:20,tech:true,kata:true,cats:{}}, deck=[], idx=0, missed=[], flipped=false;
+var O='#f08a1c',B='#3f8fd6',Y='#f4c20d',G='#2f8f4e',M='#7b4b26',K='#1c1c1c';
+var BELTS=[[O],[O,B],[B],[B,Y],[Y],[Y,G],[G],[G,M],[M],[M,K],[K],[K]];
+function beltHtml(i){var s='';if(i>=10){var n=i-9;for(var k=0;k<n;k++)s+='<i style="position:absolute;top:0;bottom:0;width:2px;background:#f4c20d;left:'+(14-k*4)+'px"></i>'}return '<span class="belt" style="background:'+beltBg(i)+'">'+s+'</span>'}
+function beltBg(i){var c=BELTS[i];return c.length>1?'linear-gradient(90deg,'+c[0]+' 50%,'+c[1]+' 50%)':c[0]}
+var CATS=['Posición','Técnica de brazo','Técnica de codo','Defensa','Patada','Zona de golpeo','Ren-raku','Kumite'];
+var OFF={'Ren-raku':1,'Kumite':1};
+var $=function(i){return document.getElementById(i)};
+try{var sv=JSON.parse(localStorage.getItem('kyok-cards')||'null'); if(sv) for(var k in sv) S[k]=sv[k];}catch(e){}
+CATS.forEach(function(c){ if(!(c in S.cats)) S.cats[c]=!OFF[c]; });
+function save(){try{localStorage.setItem('kyok-cards',JSON.stringify(S))}catch(e){}}
+function esc(t){var d=document.createElement('div');d.textContent=t;return d.innerHTML}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+
+function buildSetup(){
+ var g=$('grades'); g.innerHTML='';
+ D.grades.forEach(function(name,i){
+  var b=document.createElement('button'); b.className='opt'; b.setAttribute('aria-pressed',i===S.grade);
+  b.innerHTML=beltHtml(i)+esc(name);
+  b.onclick=function(){S.grade=i;buildSetup();info()}; g.appendChild(b);
+ });
+ var c=$('cats'); c.innerHTML='';
+ CATS.forEach(function(cat){
+  var l=document.createElement('label'); l.className='chk';
+  l.innerHTML='<input type="checkbox"'+(S.cats[cat]?' checked':'')+'> '+esc(cat);
+  l.firstChild.onchange=function(e){S.cats[cat]=e.target.checked;info()}; c.appendChild(l);
+ });
+ $('kTech').checked=S.tech; $('kKata').checked=S.kata;
+ mark('scope','scope',S.scope); mark('mode','mode',S.mode); mark('count','n',String(S.n));
+ info();
+}
+function mark(id,attr,val){[].forEach.call($(id).querySelectorAll('.opt'),function(b){b.setAttribute('aria-pressed',b.getAttribute('data-'+attr)===val)})}
+function ok(l){return S.scope==='upto'?l<=S.grade:l===S.grade}
+function pool(){
+ var p=[];
+ if(S.tech) D.tech.forEach(function(t){ if(ok(t.l)&&S.cats[t.c]) p.push({k:'t',d:t}) });
+ if(S.kata) D.katas.forEach(function(t){ if(ok(t.l)) p.push({k:'k',d:t}) });
+ return p;
+}
+function info(){
+ var n=pool().length; $('start').disabled=n===0;
+ $('poolinfo').textContent=n? n+' preguntas disponibles con esta selección.' : 'No hay preguntas con esta selección.';
+ save();
+}
+[].forEach.call(document.querySelectorAll('#scope .opt'),function(b){b.onclick=function(){S.scope=b.getAttribute('data-scope');mark('scope','scope',S.scope);info()}});
+[].forEach.call(document.querySelectorAll('#mode .opt'),function(b){b.onclick=function(){S.mode=b.getAttribute('data-mode');mark('mode','mode',S.mode);info()}});
+[].forEach.call(document.querySelectorAll('#count .opt'),function(b){b.onclick=function(){S.n=+b.getAttribute('data-n');mark('count','n',String(S.n));info()}});
+$('kTech').onchange=function(e){S.tech=e.target.checked;info()};
+$('kKata').onchange=function(e){S.kata=e.target.checked;info()};
+
+function show(id){['setup','study','done'].forEach(function(s){$(s).classList.toggle('hide',s!==id)});window.scrollTo(0,0)}
+function start(items){
+ deck=items; idx=0; missed=[]; show('study'); render();
+}
+$('start').onclick=function(){
+ var p=shuffle(pool()); if(S.n>0) p=p.slice(0,S.n); start(p);
+};
+$('quit').onclick=function(){show('setup')};
+function lvName(l){return D.grades[l]}
+function render(){
+ var it=deck[idx]; flipped=false;
+ $('pos').textContent=(idx+1)+' / '+deck.length;
+ $('prog').style.width=(idx/deck.length*100)+'%';
+ $('acts').classList.add('hide'); $('tip').classList.remove('hide');
+ var d=it.d, front, back, pic=(S.mode==='pic'&&it.k==='t');
+ var tag=it.k==='k'?'Kata':d.c, lv=esc(lvName(d.l));
+ var nameHtml='<div class="name">'+esc(d.n)+'</div>';
+ var imgHtml=it.k==='t'?'<img src="img/'+d.i+'.png" alt="'+esc(d.n)+'">':'';
+ var tr=d.t?'<div class="trad">'+esc(d.t)+'</div>':'';
+ if(it.k==='k'){
+  front=nameHtml;
+  back='<div class="name" style="font-size:24px">'+esc(d.n)+'</div>'+tr+(d.v?'<a class="vid" target="_blank" rel="noopener" href="https://youtu.be/'+d.v+'">▶ Ver vídeo en YouTube</a>':'<div class="novid">Sin vídeo todavía.</div>')+'<div class="novid">Se estudia desde: '+lv+'</div>';
+ } else if(pic){
+  front=imgHtml;
+  back=imgHtml.replace('max-height','')+'<div class="bname">'+esc(d.n)+''+'</div>'+tr;
+ } else {
+  front=nameHtml;
+  back=imgHtml+'<div class="bname">'+esc(d.n)+''+'</div>'+tr;
+ }
+ $('card').className='card';
+ $('card').innerHTML='<div class="face"><span class="kjface">'+(it.k==='k'?'型':'技')+'</span><span class="tag">'+esc(tag)+'</span><span class="lv">'+lv+'</span>'+front+'<span class="hint">Pulsa para girar</span></div><div class="face back"><span class="tag">'+esc(tag)+'</span><span class="lv">'+lv+'</span>'+back+'</div>';
+ var a=$('card').querySelector('.vid'); if(a) a.onclick=function(e){e.stopPropagation()};
+}
+function flip(){
+ if(flipped) return; flipped=true;
+ $('card').classList.add('flip'); $('acts').classList.remove('hide'); $('tip').classList.add('hide');
+}
+$('card').onclick=flip;
+function answer(good){
+ if(!flipped) return;
+ if(!good) missed.push(deck[idx]);
+ idx++; if(idx>=deck.length) finish(); else render();
+}
+$('good').onclick=function(){answer(true)}; $('bad').onclick=function(){answer(false)};
+document.addEventListener('keydown',function(e){
+ if($('study').classList.contains('hide')) return;
+ if(e.key===' '||e.key==='Enter'){ if(document.activeElement&&document.activeElement.tagName==='A') return; e.preventDefault(); flip(); }
+ else if(e.key==='ArrowRight') answer(true); else if(e.key==='ArrowLeft') answer(false);
+});
+function finish(){
+ var tot=deck.length, good=tot-missed.length;
+ $('prog').style.width='100%'; show('done');
+ $('score').textContent=good+' / '+tot;
+ $('msg').textContent=missed.length? 'Te quedan '+missed.length+' por repasar.' : '¡Todas correctas! Oss 🥋';
+ $('miss').innerHTML=missed.map(function(m){return '<li><b>'+esc(m.d.n)+'</b><span>'+esc(m.d.t||(m.k==='k'?'Kata':m.d.c))+'</span></li>'}).join('');
+ $('redo').classList.toggle('hide',!missed.length); $('hanko').textContent=missed.length?'稽古':'合格';
+}
+$('redo').onclick=function(){start(shuffle(missed.slice()))};
+$('again').onclick=function(){show('setup')};
+
+fetch('data.json').then(function(r){return r.json()}).then(function(j){D=j;D.grades=D.grades.map(function(g){return g.replace(/\s*\(.*\)/,'')});buildSetup()}).catch(function(){
+ document.querySelector('.wrap').insertAdjacentHTML('beforeend','<p class="note">No se pudieron cargar los datos.</p>');
+});
+})();
+</script>
+</body>
+</html>
